@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIVI Admin Helper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #000;
+      color: #fff;
+      line-height: 1.6;
+    }
+
+    .admin-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+      border-right: 2px solid rgba(253, 248, 207, 0.2);
+      padding: 2rem 0;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .logo {
+      padding: 0 2rem 2rem;
+      border-bottom: 2px solid rgba(253, 248, 207, 0.2);
+      margin-bottom: 2rem;
+    }
+
+    .logo h1 {
+      color: #FDF8CF;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .logo p {
+      color: #999;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+    
+    .logo-img {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1rem;
+      display: block;
+      filter: brightness(0) invert(1);
+    }
+
+    .nav-item {
+      padding: 1rem 2rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-left: 3px solid transparent;
+      color: #ccc;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background: rgba(253, 248, 207, 0.05);
+      color: #FDF8CF;
+      border-left-color: #FDF8CF;
+    }
+
+    .nav-item.active {
+      background: rgba(253, 248, 207, 0.1);
+      color: #FDF8CF;
+      border-left-color: #FDF8CF;
+    }
+
+    .nav-sub-item {
+      padding: 0.75rem 2rem 0.75rem 3rem;
+      font-size: 0.9rem;
+      color: #999;
+    }
+
+    .nav-sub-item:hover {
+      color: #FDF8CF;
+      background: rgba(253, 248, 207, 0.05);
+    }
+
+    .nav-sub-item.active {
+      color: #FDF8CF;
+      background: rgba(253, 248, 207, 0.08);
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      padding: 2rem 3rem;
+      max-width: 1400px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+      border: 2px solid rgba(253, 248, 207, 0.2);
+      border-radius: 1rem;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .language-selector {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .language-selector label {
+      color: #FDF8CF;
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+
+    .language-selector select {
+      background: #000;
+      color: #FDF8CF;
+      border: 2px solid rgba(253, 248, 207, 0.3);
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .language-selector select:hover {
+      border-color: #FDF8CF;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FDF8CF 0%, #E5D9A6 100%);
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(253, 248, 207, 0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #FDF8CF;
+      border: 2px solid rgba(253, 248, 207, 0.3);
+    }
+
+    .btn-secondary:hover {
+      border-color: #FDF8CF;
+      background: rgba(253, 248, 207, 0.05);
+    }
+
+    /* Form Elements */
+    .form-section {
+      background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+      border: 2px solid rgba(253, 248, 207, 0.2);
+      border-radius: 1rem;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-section h2 {
+      color: #FDF8CF;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid rgba(253, 248, 207, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      color: #FDF8CF;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="url"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      background: #000;
+      border: 2px solid rgba(253, 248, 207, 0.2);
+      color: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #FDF8CF;
+      box-shadow: 0 0 0 3px rgba(253, 248, 207, 0.1);
+    }
+
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #FDF8CF;
+    }
+
+    /* Service Items */
+    .service-items {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .service-item {
+      background: #000;
+      border: 2px solid rgba(253, 248, 207, 0.2);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      transition: all 0.3s;
+    }
+
+    .service-item:hover {
+      border-color: rgba(253, 248, 207, 0.4);
+    }
+
+    .service-item.disabled {
+      opacity: 0.5;
+    }
+
+    .service-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .service-title {
+      color: #FDF8CF;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .service-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      border-radius: 0.375rem;
+    }
+
+    .btn-icon {
+      padding: 0.5rem;
+      min-width: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-preview {
+      width: 100%;
+      max-width: 300px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      border: 2px solid rgba(253, 248, 207, 0.2);
+      margin-top: 0.5rem;
+    }
+
+    /* Grid Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 1rem 1.5rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 2px solid rgba(34, 197, 94, 0.3);
+      color: #4ade80;
+    }
+
+    .alert-info {
+      background: rgba(59, 130, 246, 0.1);
+      border: 2px solid rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+    }
+
+    /* Page Content */
+    .page-content {
+      display: none;
+    }
+
+    .page-content.active {
+      display: block;
+    }
+
+    /* Add Service Button */
+    .add-service-btn {
+      margin-top: 1rem;
+      width: 100%;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+      border: 2px solid rgba(253, 248, 207, 0.2);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      color: #FDF8CF;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      color: #999;
+      font-size: 0.875rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        position: relative;
+        height: auto;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="logo">
+        <img src="assets/images/logo.png" alt="KIVI Logo" class="logo-img">
+        <h1>KIVI</h1>
+        <p>Admin Helper</p>
+      </div>
+      <div class="nav-item active" data-page="home">🏠 Home</div>
+      <div class="nav-item" data-page="about">ℹ️ About</div>
+      <div class="nav-item" data-page="services">📦 Services Overview</div>
+      <div class="nav-sub-item" data-page="service-ecommerce">E-Ticaret & Medya</div>
+      <div class="nav-sub-item" data-page="service-import">İthalat & Tedarik</div>
+      <div class="nav-sub-item" data-page="service-logistics">Lojistik & Nakliye</div>
+      <div class="nav-sub-item" data-page="service-consulting">Danışmanlık & Gümrük</div>
+      <div class="nav-item" data-page="contact">📞 Contact</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="language-selector">
+          <label>🌍 Language:</label>
+          <select id="languageSelector">
+            <option value="tr">🇹🇷 Turkish (TR)</option>
+            <option value="en">🇬🇧 English (EN)</option>
+            <option value="ar">🇸🇦 Arabic (AR)</option>
+          </select>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-secondary" onclick="previewChanges()">
+            👁️ Preview
+          </button>
+          <button class="btn btn-primary" onclick="saveContent()">
+            💾 Save Content
+          </button>
+        </div>
+      </div>
+
+      <!-- Home Page -->
+      <div class="page-content active" id="page-home">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total-services">0</div>
+            <div class="stat-label">Total Services</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-active-services">0</div>
+            <div class="stat-label">Active Services</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-current-lang">TR</div>
+            <div class="stat-label">Current Language</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Hero Section</h2>
+          <div class="form-group">
+            <label>Tagline</label>
+            <input type="text" id="home-tagline" placeholder="Enter tagline">
+          </div>
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="home-title" placeholder="Enter title">
+          </div>
+          <div class="form-group">
+            <label>Subtitle</label>
+            <textarea id="home-subtitle" placeholder="Enter subtitle"></textarea>
+          </div>
+          <div class="form-group">
+            <label>CTA Button Text</label>
+            <input type="text" id="home-cta" placeholder="Enter button text">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Company Introduction</h2>
+          <div class="form-group">
+            <label>Section Title</label>
+            <input type="text" id="home-intro-title" placeholder="Enter section title">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="home-intro-desc" placeholder="Enter description"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Why KIVI Section</h2>
+          <div class="form-group">
+            <label>Section Title</label>
+            <input type="text" id="home-why-title" placeholder="Enter section title">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Value 1 - Title</label>
+              <input type="text" id="home-value1-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 1 - Description</label>
+              <textarea id="home-value1-desc" placeholder="Enter value description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Value 2 - Title</label>
+              <input type="text" id="home-value2-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 2 - Description</label>
+              <textarea id="home-value2-desc" placeholder="Enter value description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Value 3 - Title</label>
+              <input type="text" id="home-value3-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 3 - Description</label>
+              <textarea id="home-value3-desc" placeholder="Enter value description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Value 4 - Title</label>
+              <input type="text" id="home-value4-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 4 - Description</label>
+              <textarea id="home-value4-desc" placeholder="Enter value description"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Section Visibility</h2>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="home-show-hero" checked>
+              <label for="home-show-hero">Show Hero Section</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="home-show-intro" checked>
+              <label for="home-show-intro">Show Company Introduction</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="home-show-why" checked>
+              <label for="home-show-why">Show Why KIVI Section</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- About Page -->
+      <div class="page-content" id="page-about">
+        <div class="form-section">
+          <h2>Page Header</h2>
+          <div class="form-group">
+            <label>Page Title</label>
+            <input type="text" id="about-title" placeholder="Enter page title">
+          </div>
+          <div class="form-group">
+            <label>Page Description</label>
+            <textarea id="about-desc" placeholder="Enter page description"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Vision & Mission</h2>
+          <div class="form-group">
+            <label>Vision Title</label>
+            <input type="text" id="about-vision-title" placeholder="Enter vision title">
+          </div>
+          <div class="form-group">
+            <label>Vision Text</label>
+            <textarea id="about-vision-text" placeholder="Enter vision text"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Mission Title</label>
+            <input type="text" id="about-mission-title" placeholder="Enter mission title">
+          </div>
+          <div class="form-group">
+            <label>Mission Text</label>
+            <textarea id="about-mission-text" placeholder="Enter mission text"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Company Values</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Value 1 - Title</label>
+              <input type="text" id="about-value1-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 1 - Description</label>
+              <textarea id="about-value1-desc" placeholder="Enter value description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Value 2 - Title</label>
+              <input type="text" id="about-value2-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 2 - Description</label>
+              <textarea id="about-value2-desc" placeholder="Enter value description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Value 3 - Title</label>
+              <input type="text" id="about-value3-title" placeholder="Enter value title">
+            </div>
+            <div class="form-group">
+              <label>Value 3 - Description</label>
+              <textarea id="about-value3-desc" placeholder="Enter value description"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services Overview Page -->
+      <div class="page-content" id="page-services">
+        <div class="form-section">
+          <h2>Services Overview Page</h2>
+          <div class="form-group">
+            <label>Page Title</label>
+            <input type="text" id="services-title" placeholder="Enter page title">
+          </div>
+          <div class="form-group">
+            <label>Page Description</label>
+            <textarea id="services-desc" placeholder="Enter page description"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Service Categories</h2>
+          <p style="color: #999; margin-bottom: 1rem;">Edit individual service details in their respective sub-pages (E-Ticaret & Medya, İthalat & Tedarik, etc.)</p>
+          
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Category 1 - E-Ticaret & Medya Title</label>
+              <input type="text" id="services-cat1-title" placeholder="Enter category title">
+            </div>
+            <div class="form-group">
+              <label>Category 1 - Description</label>
+              <textarea id="services-cat1-desc" placeholder="Enter category description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Category 2 - İthalat & Tedarik Title</label>
+              <input type="text" id="services-cat2-title" placeholder="Enter category title">
+            </div>
+            <div class="form-group">
+              <label>Category 2 - Description</label>
+              <textarea id="services-cat2-desc" placeholder="Enter category description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Category 3 - Lojistik & Nakliye Title</label>
+              <input type="text" id="services-cat3-title" placeholder="Enter category title">
+            </div>
+            <div class="form-group">
+              <label>Category 3 - Description</label>
+              <textarea id="services-cat3-desc" placeholder="Enter category description"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Category 4 - Danışmanlık & Gümrük Title</label>
+              <input type="text" id="services-cat4-title" placeholder="Enter category title">
+            </div>
+            <div class="form-group">
+              <label>Category 4 - Description</label>
+              <textarea id="services-cat4-desc" placeholder="Enter category description"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service: E-Commerce -->
+      <div class="page-content" id="page-service-ecommerce">
+        <div class="form-section">
+          <h2>E-Ticaret & Medya - Services Management</h2>
+          <div id="ecommerce-services-list" class="service-items">
+            <!-- Services will be dynamically loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Service: Import -->
+      <div class="page-content" id="page-service-import">
+        <div class="form-section">
+          <h2>İthalat & Tedarik - Services Management</h2>
+          <div id="import-services-list" class="service-items">
+            <!-- Services will be dynamically loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Service: Logistics -->
+      <div class="page-content" id="page-service-logistics">
+        <div class="form-section">
+          <h2>Lojistik & Nakliye - Services Management</h2>
+          <div id="logistics-services-list" class="service-items">
+            <!-- Services will be dynamically loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Service: Consulting -->
+      <div class="page-content" id="page-service-consulting">
+        <div class="form-section">
+          <h2>Danışmanlık & Gümrük - Services Management</h2>
+          <div id="consulting-services-list" class="service-items">
+            <!-- Services will be dynamically loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Page -->
+      <div class="page-content" id="page-contact">
+        <div class="form-section">
+          <h2>Contact Information</h2>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" id="contact-phone" placeholder="Enter phone number">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="contact-email" placeholder="Enter email address">
+          </div>
+          <div class="form-group">
+            <label>WhatsApp Number</label>
+            <input type="text" id="contact-whatsapp" placeholder="Enter WhatsApp number">
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <textarea id="contact-address" placeholder="Enter address"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Google Maps Embed URL</label>
+            <input type="url" id="contact-map" placeholder="Enter Google Maps embed URL">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Social Media Links</h2>
+          <div class="form-group">
+            <label>LinkedIn URL</label>
+            <input type="url" id="contact-linkedin" placeholder="Enter LinkedIn URL">
+          </div>
+          <div class="form-group">
+            <label>Instagram URL</label>
+            <input type="url" id="contact-instagram" placeholder="Enter Instagram URL">
+          </div>
+          <div class="form-group">
+            <label>Facebook URL</label>
+            <input type="url" id="contact-facebook" placeholder="Enter Facebook URL">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Contact Form Labels</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Name Field Label</label>
+              <input type="text" id="contact-form-name" placeholder="Enter label">
+            </div>
+            <div class="form-group">
+              <label>Email Field Label</label>
+              <input type="text" id="contact-form-email" placeholder="Enter label">
+            </div>
+            <div class="form-group">
+              <label>Message Field Label</label>
+              <input type="text" id="contact-form-message" placeholder="Enter label">
+            </div>
+            <div class="form-group">
+              <label>Submit Button Text</label>
+              <input type="text" id="contact-form-submit" placeholder="Enter button text">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h2>Section Visibility</h2>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="contact-show-form" checked>
+              <label for="contact-show-form">Show Contact Form</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="contact-show-map" checked>
+              <label for="contact-show-map">Show Map</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Content Data Structure
+    let contentData = {
+      tr: {
+        home: {
+          hero: {
+            tagline: "Çin-Türkiye Ticaret Köprüsü",
+            title: "KIVI ile Küresel Ticarette Fark Yaratın",
+            subtitle: "E-ticaret, ithalat, lojistik ve danışmanlık hizmetlerinde 10 yıllık tecrübe ile yanınızdayız",
+            cta: "Hizmetlerimizi Keşfedin"
+          },
+          intro: {
+            title: "KIVI Hakkında",
+            description: "Çin ve Türkiye arasında güvenilir ticaret köprüsü kuran KIVI, e-ticaret, ithalat, lojistik ve danışmanlık alanlarında kapsamlı çözümler sunar."
+          },
+          whyKivi: {
+            title: "Neden KIVI?",
+            values: [
+              { title: "Güvenilir İş Ortağı", desc: "10 yıllık tecrübe ile sektörde güvenilir referanslar" },
+              { title: "Kapsamlı Çözümler", desc: "İthalattan e-ticarete kadar tek çatı altında tüm hizmetler" },
+              { title: "Kalite Garantisi", desc: "Her aşamada kalite kontrol ve müşteri memnuniyeti" },
+              { title: "Hızlı Teslimat", desc: "Optimize edilmiş lojistik ile hızlı ve güvenli teslimat" }
+            ]
+          },
+          sections: {
+            showHero: true,
+            showIntro: true,
+            showWhy: true
+          }
+        },
+        about: {
+          title: "Hakkımızda",
+          description: "KIVI olarak, Çin ve Türkiye arasında güvenilir ticaret köprüsü kuruyoruz",
+          vision: {
+            title: "Vizyonumuz",
+            text: "Çin-Türkiye ticaretinde lider ve en güvenilir iş ortağı olmak"
+          },
+          mission: {
+            title: "Misyonumuz",
+            text: "Müşterilerimize kaliteli, hızlı ve ekonomik ticaret çözümleri sunmak"
+          },
+          values: [
+            { title: "Güvenilirlik", desc: "Her projede şeffaf ve dürüst iş anlayışı" },
+            { title: "Kalite", desc: "Uluslararası standartlarda hizmet kalitesi" },
+            { title: "Müşteri Odaklılık", desc: "Müşteri memnuniyeti her şeyin önünde" }
+          ]
+        },
+        services: {
+          title: "Hizmetlerimiz",
+          description: "Çin-Türkiye ticaretinde ihtiyacınız olan tüm hizmetler",
+          categories: [
+            { title: "E-Ticaret & Medya", desc: "Dijital pazarlama ve e-ticaret çözümleri" },
+            { title: "İthalat & Tedarik", desc: "Çin'den güvenilir ithalat ve tedarik" },
+            { title: "Lojistik & Nakliye", desc: "Kapıdan kapıya lojistik hizmetleri" },
+            { title: "Danışmanlık & Gümrük", desc: "İthalat danışmanlığı ve gümrük işlemleri" }
+          ]
+        },
+        contact: {
+          phone: "+90 555 123 4567",
+          email: "info@kivi.com",
+          whatsapp: "+90 555 123 4567",
+          address: "İstanbul, Türkiye",
+          mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3009.7688!2d28.9784!3d41.0082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDAwJzI5LjUiTiAyOMKwNTgnNDIuMiJF!5e0!3m2!1sen!2str!4v1234567890",
+          social: {
+            linkedin: "https://linkedin.com/company/kivi",
+            instagram: "https://instagram.com/kivi",
+            facebook: "https://facebook.com/kivi"
+          },
+          form: {
+            nameLabel: "Ad Soyad",
+            emailLabel: "E-posta",
+            messageLabel: "Mesajınız",
+            submitText: "Gönder"
+          },
+          sections: {
+            showContactForm: true,
+            showMap: true
+          }
+        },
+        serviceDetails: {
+          ecommerce: [
+            {
+              id: 1,
+              name: "E-ticaret Mağaza Kurulumu",
+              description: "Profesyonel e-ticaret mağaza kurulumu ve yönetimi",
+              image: "ecommerce-store.jpg",
+              active: true,
+              features: ["Mağaza tasarımı", "Ödeme entegrasyonu", "Ürün yönetimi", "SEO optimizasyonu"]
+            },
+            {
+              id: 2,
+              name: "Sosyal Medya Yönetimi",
+              description: "Sosyal medya hesaplarınızın profesyonel yönetimi",
+              image: "social-media.jpg",
+              active: true,
+              features: ["İçerik üretimi", "Reklam yönetimi", "Analiz raporları", "Influencer iş birlikleri"]
+            }
+          ],
+          import: [
+            {
+              id: 1,
+              name: "Çin'den Türkiye'ye İthalat",
+              description: "Kapsamlı ithalat hizmetleri",
+              image: "import-china.jpg",
+              active: true,
+              features: ["Tedarikçi bulma", "Fiyat pazarlığı", "Kalite kontrol", "Nakliye koordinasyonu"]
+            }
+          ],
+          logistics: [
+            {
+              id: 1,
+              name: "Kapıdan Kapıya Kargo",
+              description: "Çin'den Türkiye'ye kapıdan kapıya teslimat",
+              image: "door-to-door.jpg",
+              active: true,
+              features: ["Hava kargo", "Deniz yolu", "Kara yolu", "Gümrük işlemleri"]
+            }
+          ],
+          consulting: [
+            {
+              id: 1,
+              name: "İthalat Danışmanlığı",
+              description: "Profesyonel ithalat danışmanlık hizmetleri",
+              image: "consulting.jpg",
+              active: true,
+              features: ["Pazar araştırması", "Maliyet analizi", "Risk yönetimi", "Sözleşme hazırlama"]
+            },
+            {
+              id: 2,
+              name: "Gümrük İ��lemleri",
+              description: "Türkiye'de gümrük işlemleri ve takibi",
+              image: "customs.jpg",
+              active: true,
+              features: ["Gümrük beyannamesi", "Vergi hesaplama", "İthalat lisansı", "Standart belgeleri"]
+            }
+          ]
+        }
+      },
+      en: {
+        home: {
+          hero: {
+            tagline: "China-Turkey Trade Bridge",
+            title: "Make a Difference in Global Trade with KIVI",
+            subtitle: "We are with you with 10 years of experience in e-commerce, import, logistics and consultancy services",
+            cta: "Discover Our Services"
+          },
+          intro: {
+            title: "About KIVI",
+            description: "KIVI establishes a reliable trade bridge between China and Turkey, offering comprehensive solutions in e-commerce, import, logistics and consultancy."
+          },
+          whyKivi: {
+            title: "Why KIVI?",
+            values: [
+              { title: "Reliable Partner", desc: "Reliable references in the industry with 10 years of experience" },
+              { title: "Comprehensive Solutions", desc: "All services under one roof from import to e-commerce" },
+              { title: "Quality Guarantee", desc: "Quality control and customer satisfaction at every stage" },
+              { title: "Fast Delivery", desc: "Fast and secure delivery with optimized logistics" }
+            ]
+          },
+          sections: {
+            showHero: true,
+            showIntro: true,
+            showWhy: true
+          }
+        },
+        about: {
+          title: "About Us",
+          description: "As KIVI, we establish a reliable trade bridge between China and Turkey",
+          vision: {
+            title: "Our Vision",
+            text: "To be the leading and most reliable business partner in China-Turkey trade"
+          },
+          mission: {
+            title: "Our Mission",
+            text: "To provide quality, fast and economical trade solutions to our customers"
+          },
+          values: [
+            { title: "Reliability", desc: "Transparent and honest business approach in every project" },
+            { title: "Quality", desc: "International standard service quality" },
+            { title: "Customer Focus", desc: "Customer satisfaction comes first" }
+          ]
+        },
+        services: {
+          title: "Our Services",
+          description: "All the services you need in China-Turkey trade",
+          categories: [
+            { title: "E-Commerce & Media", desc: "Digital marketing and e-commerce solutions" },
+            { title: "Import & Supply", desc: "Reliable import and supply from China" },
+            { title: "Logistics & Shipping", desc: "Door-to-door logistics services" },
+            { title: "Consulting & Customs", desc: "Import consultancy and customs clearance" }
+          ]
+        },
+        contact: {
+          phone: "+90 555 123 4567",
+          email: "info@kivi.com",
+          whatsapp: "+90 555 123 4567",
+          address: "Istanbul, Turkey",
+          mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3009.7688!2d28.9784!3d41.0082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDAwJzI5LjUiTiAyOMKwNTgnNDIuMiJF!5e0!3m2!1sen!2str!4v1234567890",
+          social: {
+            linkedin: "https://linkedin.com/company/kivi",
+            instagram: "https://instagram.com/kivi",
+            facebook: "https://facebook.com/kivi"
+          },
+          form: {
+            nameLabel: "Full Name",
+            emailLabel: "Email",
+            messageLabel: "Your Message",
+            submitText: "Send"
+          },
+          sections: {
+            showContactForm: true,
+            showMap: true
+          }
+        },
+        serviceDetails: {
+          ecommerce: [
+            {
+              id: 1,
+              name: "E-commerce Store Setup",
+              description: "Professional e-commerce store setup and management",
+              image: "ecommerce-store.jpg",
+              active: true,
+              features: ["Store design", "Payment integration", "Product management", "SEO optimization"]
+            },
+            {
+              id: 2,
+              name: "Social Media Management",
+              description: "Professional management of your social media accounts",
+              image: "social-media.jpg",
+              active: true,
+              features: ["Content creation", "Ad management", "Analytics reports", "Influencer collaborations"]
+            }
+          ],
+          import: [
+            {
+              id: 1,
+              name: "Import from China to Turkey",
+              description: "Comprehensive import services",
+              image: "import-china.jpg",
+              active: true,
+              features: ["Supplier sourcing", "Price negotiation", "Quality control", "Shipping coordination"]
+            }
+          ],
+          logistics: [
+            {
+              id: 1,
+              name: "Door-to-Door Shipping",
+              description: "Door-to-door delivery from China to Turkey",
+              image: "door-to-door.jpg",
+              active: true,
+              features: ["Air cargo", "Sea freight", "Road transport", "Customs clearance"]
+            }
+          ],
+          consulting: [
+            {
+              id: 1,
+              name: "Import Consulting",
+              description: "Professional import consultancy services",
+              image: "consulting.jpg",
+              active: true,
+              features: ["Market research", "Cost analysis", "Risk management", "Contract preparation"]
+            },
+            {
+              id: 2,
+              name: "Customs Clearance",
+              description: "Customs clearance and tracking in Turkey",
+              image: "customs.jpg",
+              active: true,
+              features: ["Customs declaration", "Tax calculation", "Import license", "Standard certificates"]
+            }
+          ]
+        }
+      },
+      ar: {
+        home: {
+          hero: {
+            tagline: "جسر التجارة بين الصين وتركيا",
+            title: "أحدث فرقًا في التجارة العالمية مع KIVI",
+            subtitle: "نحن معك بخبرة 10 سنوات في التجارة الإلكترونية والاستيراد والخدمات اللوجستية والاستشارية",
+            cta: "اكتشف خدماتنا"
+          },
+          intro: {
+            title: "عن KIVI",
+            description: "تنشئ KIVI جسرًا تجاريًا موثوقًا بين الصين وتركيا، وتقدم حلولًا شاملة في التجارة الإلكترونية والاستيراد والخدمات اللوجستية والاستشارية."
+          },
+          whyKivi: {
+            title: "لماذا KIVI؟",
+            values: [
+              { title: "شريك موثوق", desc: "مراجع موثوقة في الصناعة مع 10 سنوات من الخبرة" },
+              { title: "حلول شاملة", desc: "جميع الخدمات تحت سقف واحد من الاستيراد إلى التجارة الإلكترونية" },
+              { title: "ضمان الجودة", desc: "مراقبة الجودة ورضا العملاء في كل مرحلة" },
+              { title: "التسليم السريع", desc: "تسليم سريع وآمن مع الخدمات الل��جستية المحسنة" }
+            ]
+          },
+          sections: {
+            showHero: true,
+            showIntro: true,
+            showWhy: true
+          }
+        },
+        about: {
+          title: "معلومات عنا",
+          description: "ككيفي، نقيم جسرًا تجاريًا موثوقًا بين الصين وتركيا",
+          vision: {
+            title: "رؤيتنا",
+            text: "أن نكون الشريك التجاري الرائد والأكثر موثوقية في التجارة بين الصين وتركيا"
+          },
+          mission: {
+            title: "مهمتنا",
+            text: "تقديم حلول تجارية عالية الجودة وسريعة واقتصادية لعملائنا"
+          },
+          values: [
+            { title: "الموثوقية", desc: "نهج عمل شفاف وصادق في كل مشروع" },
+            { title: "الجودة", desc: "جودة خدمة على المستوى الدولي" },
+            { title: "التركيز على العملاء", desc: "رضا العملاء يأتي أولاً" }
+          ]
+        },
+        services: {
+          title: "خدماتنا",
+          description: "جميع الخدمات التي تحتاجها في التجارة بين الصين وتركيا",
+          categories: [
+            { title: "التجارة الإلكترونية والإعلام", desc: "التسويق الرقمي وحلول التجارة الإلكترونية" },
+            { title: "الاستيراد والتوريد", desc: "استيراد وتوريد موثوق من الصين" },
+            { title: "الخدمات اللوجستية والشحن", desc: "خدمات لوجستية من الباب إلى الباب" },
+            { title: "الاستشارات والجمارك", desc: "استشارات الاستيراد والتخليص الجمركي" }
+          ]
+        },
+        contact: {
+          phone: "+90 555 123 4567",
+          email: "info@kivi.com",
+          whatsapp: "+90 555 123 4567",
+          address: "إسطنبول، تركيا",
+          mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3009.7688!2d28.9784!3d41.0082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDHCsDAwJzI5LjUiTiAyOMKwNTgnNDIuMiJF!5e0!3m2!1sen!2str!4v1234567890",
+          social: {
+            linkedin: "https://linkedin.com/company/kivi",
+            instagram: "https://instagram.com/kivi",
+            facebook: "https://facebook.com/kivi"
+          },
+          form: {
+            nameLabel: "الاسم الكامل",
+            emailLabel: "البريد الإلكتروني",
+            messageLabel: "رسالتك",
+            submitText: "إرسال"
+          },
+          sections: {
+            showContactForm: true,
+            showMap: true
+          }
+        },
+        serviceDetails: {
+          ecommerce: [
+            {
+              id: 1,
+              name: "إعداد متجر التجارة الإلكترونية",
+              description: "إعداد وإدارة متجر التجارة الإلكترونية بشكل احترافي",
+              image: "ecommerce-store.jpg",
+              active: true,
+              features: ["تصميم المتجر", "تكامل الدفع", "إدارة المنتجات", "تحسين محركات البحث"]
+            },
+            {
+              id: 2,
+              name: "إدارة وسائل التواصل الاجتماعي",
+              description: "الإدارة الاحترافية لحسابات وسائل التواصل الاجتماعي الخاصة بك",
+              image: "social-media.jpg",
+              active: true,
+              features: ["إنشاء المحتوى", "إدارة الإعلانات", "تقارير التحليلات", "التعاون مع المؤثرين"]
+            }
+          ],
+          import: [
+            {
+              id: 1,
+              name: "الاستيراد من الصين إلى تركيا",
+              description: "خدمات استيراد شاملة",
+              image: "import-china.jpg",
+              active: true,
+              features: ["البحث عن الموردين", "التفاوض على الأسعار", "مراقبة الجودة", "تنسيق الشحن"]
+            }
+          ],
+          logistics: [
+            {
+              id: 1,
+              name: "الشحن من الباب إلى الباب",
+              description: "التسليم من الباب إلى الباب من الصين إلى تركيا",
+              image: "door-to-door.jpg",
+              active: true,
+              features: ["الشحن الجوي", "الشحن البحري", "النقل البري", "التخليص الجمركي"]
+            }
+          ],
+          consulting: [
+            {
+              id: 1,
+              name: "استشارات الاستيراد",
+              description: "خدمات استشارية احترافية للاستيراد",
+              image: "consulting.jpg",
+              active: true,
+              features: ["أبحاث السوق", "تحليل التكلفة", "إدارة المخاطر", "إعداد العقود"]
+            },
+            {
+              id: 2,
+              name: "التخليص الجمركي",
+              description: "التخليص الجمركي والتتبع في تركيا",
+              image: "customs.jpg",
+              active: true,
+              features: ["الإقرار الجمركي", "حساب الضرائب", "رخصة الاستيراد", "الشهادات القياسية"]
+            }
+          ]
+        }
+      }
+    };
+
+    let currentLanguage = 'tr';
+    let currentPage = 'home';
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadContent();
+      updateStats();
+      renderServiceLists();
+    });
+
+    // Language Selector
+    document.getElementById('languageSelector').addEventListener('change', (e) => {
+      currentLanguage = e.target.value;
+      loadContent();
+      updateStats();
+      renderServiceLists();
+    });
+
+    // Navigation
+    document.querySelectorAll('.nav-item, .nav-sub-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const page = item.dataset.page;
+        if (!page) return;
+
+        // Update active states
+        document.querySelectorAll('.nav-item, .nav-sub-item').forEach(el => el.classList.remove('active'));
+        item.classList.add('active');
+
+        // Show page content
+        document.querySelectorAll('.page-content').forEach(el => el.classList.remove('active'));
+        document.getElementById(`page-${page}`).classList.add('active');
+
+        currentPage = page;
+      });
+    });
+
+    // Load Content
+    function loadContent() {
+      const lang = contentData[currentLanguage];
+
+      // Update stat display
+      document.getElementById('stat-current-lang').textContent = currentLanguage.toUpperCase();
+
+      // Home
+      if (lang.home) {
+        document.getElementById('home-tagline').value = lang.home.hero.tagline || '';
+        document.getElementById('home-title').value = lang.home.hero.title || '';
+        document.getElementById('home-subtitle').value = lang.home.hero.subtitle || '';
+        document.getElementById('home-cta').value = lang.home.hero.cta || '';
+        document.getElementById('home-intro-title').value = lang.home.intro.title || '';
+        document.getElementById('home-intro-desc').value = lang.home.intro.description || '';
+        document.getElementById('home-why-title').value = lang.home.whyKivi.title || '';
+        
+        lang.home.whyKivi.values.forEach((val, i) => {
+          document.getElementById(`home-value${i+1}-title`).value = val.title || '';
+          document.getElementById(`home-value${i+1}-desc`).value = val.desc || '';
+        });
+
+        document.getElementById('home-show-hero').checked = lang.home.sections.showHero;
+        document.getElementById('home-show-intro').checked = lang.home.sections.showIntro;
+        document.getElementById('home-show-why').checked = lang.home.sections.showWhy;
+      }
+
+      // About
+      if (lang.about) {
+        document.getElementById('about-title').value = lang.about.title || '';
+        document.getElementById('about-desc').value = lang.about.description || '';
+        document.getElementById('about-vision-title').value = lang.about.vision.title || '';
+        document.getElementById('about-vision-text').value = lang.about.vision.text || '';
+        document.getElementById('about-mission-title').value = lang.about.mission.title || '';
+        document.getElementById('about-mission-text').value = lang.about.mission.text || '';
+        
+        lang.about.values.forEach((val, i) => {
+          document.getElementById(`about-value${i+1}-title`).value = val.title || '';
+          document.getElementById(`about-value${i+1}-desc`).value = val.desc || '';
+        });
+      }
+
+      // Services
+      if (lang.services) {
+        document.getElementById('services-title').value = lang.services.title || '';
+        document.getElementById('services-desc').value = lang.services.description || '';
+        
+        lang.services.categories.forEach((cat, i) => {
+          document.getElementById(`services-cat${i+1}-title`).value = cat.title || '';
+          document.getElementById(`services-cat${i+1}-desc`).value = cat.desc || '';
+        });
+      }
+
+      // Contact
+      if (lang.contact) {
+        document.getElementById('contact-phone').value = lang.contact.phone || '';
+        document.getElementById('contact-email').value = lang.contact.email || '';
+        document.getElementById('contact-whatsapp').value = lang.contact.whatsapp || '';
+        document.getElementById('contact-address').value = lang.contact.address || '';
+        document.getElementById('contact-map').value = lang.contact.mapEmbed || '';
+        document.getElementById('contact-linkedin').value = lang.contact.social?.linkedin || '';
+        document.getElementById('contact-instagram').value = lang.contact.social?.instagram || '';
+        document.getElementById('contact-facebook').value = lang.contact.social?.facebook || '';
+        document.getElementById('contact-form-name').value = lang.contact.form.nameLabel || '';
+        document.getElementById('contact-form-email').value = lang.contact.form.emailLabel || '';
+        document.getElementById('contact-form-message').value = lang.contact.form.messageLabel || '';
+        document.getElementById('contact-form-submit').value = lang.contact.form.submitText || '';
+        document.getElementById('contact-show-form').checked = lang.contact.sections.showContactForm;
+        document.getElementById('contact-show-map').checked = lang.contact.sections.showMap;
+      }
+    }
+
+    // Render Service Lists
+    function renderServiceLists() {
+      const lang = contentData[currentLanguage];
+      
+      renderServiceCategory('ecommerce', lang.serviceDetails?.ecommerce || []);
+      renderServiceCategory('import', lang.serviceDetails?.import || []);
+      renderServiceCategory('logistics', lang.serviceDetails?.logistics || []);
+      renderServiceCategory('consulting', lang.serviceDetails?.consulting || []);
+    }
+
+    function renderServiceCategory(category, services) {
+      const container = document.getElementById(`${category}-services-list`);
+      if (!container) return;
+
+      container.innerHTML = services.map((service, index) => `
+        <div class="service-item ${!service.active ? 'disabled' : ''}">
+          <div class="service-header">
+            <div class="service-title">${service.name}</div>
+            <div class="service-actions">
+              <button class="btn btn-secondary btn-small" onclick="toggleService('${category}', ${index})">
+                ${service.active ? '✓ Active' : '✕ Disabled'}
+              </button>
+              ${index > 0 ? `<button class="btn btn-secondary btn-icon" onclick="moveService('${category}', ${index}, -1)" title="Move Up">↑</button>` : ''}
+              ${index < services.length - 1 ? `<button class="btn btn-secondary btn-icon" onclick="moveService('${category}', ${index}, 1)" title="Move Down">↓</button>` : ''}
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Service Name</label>
+            <input type="text" value="${service.name}" onchange="updateServiceField('${category}', ${index}, 'name', this.value)">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea onchange="updateServiceField('${category}', ${index}, 'description', this.value)">${service.description}</textarea>
+          </div>
+          <div class="form-group">
+            <label>Image Filename</label>
+            <input type="text" value="${service.image}" onchange="updateServiceField('${category}', ${index}, 'image', this.value)">
+            <small style="color: #999; margin-top: 0.5rem; display: block;">Place images in: assets/images/services/</small>
+          </div>
+          <div class="form-group">
+            <label>Features (comma separated)</label>
+            <textarea onchange="updateServiceFeatures('${category}', ${index}, this.value)">${service.features.join(', ')}</textarea>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleService(category, index) {
+      const lang = contentData[currentLanguage];
+      lang.serviceDetails[category][index].active = !lang.serviceDetails[category][index].active;
+      renderServiceLists();
+      updateStats();
+    }
+
+    function moveService(category, index, direction) {
+      const lang = contentData[currentLanguage];
+      const services = lang.serviceDetails[category];
+      const newIndex = index + direction;
+      
+      if (newIndex >= 0 && newIndex < services.length) {
+        [services[index], services[newIndex]] = [services[newIndex], services[index]];
+        renderServiceLists();
+      }
+    }
+
+    function updateServiceField(category, index, field, value) {
+      const lang = contentData[currentLanguage];
+      lang.serviceDetails[category][index][field] = value;
+    }
+
+    function updateServiceFeatures(category, index, value) {
+      const lang = contentData[currentLanguage];
+      lang.serviceDetails[category][index].features = value.split(',').map(f => f.trim());
+    }
+
+    // Update Stats
+    function updateStats() {
+      const lang = contentData[currentLanguage];
+      let total = 0;
+      let active = 0;
+
+      if (lang.serviceDetails) {
+        ['ecommerce', 'import', 'logistics', 'consulting'].forEach(cat => {
+          if (lang.serviceDetails[cat]) {
+            total += lang.serviceDetails[cat].length;
+            active += lang.serviceDetails[cat].filter(s => s.active).length;
+          }
+        });
+      }
+
+      document.getElementById('stat-total-services').textContent = total;
+      document.getElementById('stat-active-services').textContent = active;
+    }
+
+    // Save Content
+    function saveContent() {
+      // Collect all form data
+      const lang = contentData[currentLanguage];
+
+      // Home
+      lang.home.hero.tagline = document.getElementById('home-tagline').value;
+      lang.home.hero.title = document.getElementById('home-title').value;
+      lang.home.hero.subtitle = document.getElementById('home-subtitle').value;
+      lang.home.hero.cta = document.getElementById('home-cta').value;
+      lang.home.intro.title = document.getElementById('home-intro-title').value;
+      lang.home.intro.description = document.getElementById('home-intro-desc').value;
+      lang.home.whyKivi.title = document.getElementById('home-why-title').value;
+      
+      for (let i = 0; i < 4; i++) {
+        lang.home.whyKivi.values[i].title = document.getElementById(`home-value${i+1}-title`).value;
+        lang.home.whyKivi.values[i].desc = document.getElementById(`home-value${i+1}-desc`).value;
+      }
+
+      lang.home.sections.showHero = document.getElementById('home-show-hero').checked;
+      lang.home.sections.showIntro = document.getElementById('home-show-intro').checked;
+      lang.home.sections.showWhy = document.getElementById('home-show-why').checked;
+
+      // About
+      lang.about.title = document.getElementById('about-title').value;
+      lang.about.description = document.getElementById('about-desc').value;
+      lang.about.vision.title = document.getElementById('about-vision-title').value;
+      lang.about.vision.text = document.getElementById('about-vision-text').value;
+      lang.about.mission.title = document.getElementById('about-mission-title').value;
+      lang.about.mission.text = document.getElementById('about-mission-text').value;
+      
+      for (let i = 0; i < 3; i++) {
+        lang.about.values[i].title = document.getElementById(`about-value${i+1}-title`).value;
+        lang.about.values[i].desc = document.getElementById(`about-value${i+1}-desc`).value;
+      }
+
+      // Services
+      lang.services.title = document.getElementById('services-title').value;
+      lang.services.description = document.getElementById('services-desc').value;
+      
+      for (let i = 0; i < 4; i++) {
+        lang.services.categories[i].title = document.getElementById(`services-cat${i+1}-title`).value;
+        lang.services.categories[i].desc = document.getElementById(`services-cat${i+1}-desc`).value;
+      }
+
+      // Contact
+      lang.contact.phone = document.getElementById('contact-phone').value;
+      lang.contact.email = document.getElementById('contact-email').value;
+      lang.contact.whatsapp = document.getElementById('contact-whatsapp').value;
+      lang.contact.address = document.getElementById('contact-address').value;
+      lang.contact.mapEmbed = document.getElementById('contact-map').value;
+      lang.contact.social.linkedin = document.getElementById('contact-linkedin').value;
+      lang.contact.social.instagram = document.getElementById('contact-instagram').value;
+      lang.contact.social.facebook = document.getElementById('contact-facebook').value;
+      lang.contact.form.nameLabel = document.getElementById('contact-form-name').value;
+      lang.contact.form.emailLabel = document.getElementById('contact-form-email').value;
+      lang.contact.form.messageLabel = document.getElementById('contact-form-message').value;
+      lang.contact.form.submitText = document.getElementById('contact-form-submit').value;
+      lang.contact.sections.showContactForm = document.getElementById('contact-show-form').checked;
+      lang.contact.sections.showMap = document.getElementById('contact-show-map').checked;
+
+      // Download JSON
+      const dataStr = JSON.stringify(contentData, null, 2);
+      const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+      const exportFileDefaultName = 'kivi-content.json';
+
+      const linkElement = document.createElement('a');
+      linkElement.setAttribute('href', dataUri);
+      linkElement.setAttribute('download', exportFileDefaultName);
+      linkElement.click();
+
+      alert('✅ Content saved successfully! Download started.');
+    }
+
+    // Preview Changes
+    function previewChanges() {
+      alert('👁️ Preview feature: This would open your website in a new tab with the updated content. In production, integrate with your React app to show live preview.');
+    }
+  </script>
+</body>
+</html>
